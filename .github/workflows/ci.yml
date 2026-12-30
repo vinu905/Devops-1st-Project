@@ -10,9 +10,13 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
-    name: Build Java Application
+    name: Build and Publish Java Application
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +29,9 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
 
       - name: Build application with Maven
         run: mvn -B clean package
@@ -39,3 +46,8 @@ jobs:
           path: target/*.jar
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish artifact to GitHub Packages
+        run: mvn -B deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
