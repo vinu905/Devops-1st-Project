@@ -1,0 +1,41 @@
+
+name: Java Maven CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Java Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build application with Maven
+        run: mvn -B clean package
+
+      - name: Verify generated JAR
+        run: ls -lh target/*.jar
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aws-java-devops-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 7
